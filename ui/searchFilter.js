@@ -1,5 +1,5 @@
 import { searchAirlineByName } from '../api/airline.js';
-
+import { getAircraftType } from '../api/aircraftTypes.js';
 export function initSearchFilter(onFilterChange) {
     const searchInput = document.getElementById('search-input');
     const filterGround = document.getElementById('filter-ground');
@@ -60,6 +60,13 @@ export function applyFilters(aircraftArray, { query, groundFilter }) {
 
     // Match registration
     if (ac.originCountry && ac.originCountry.toLowerCase().includes(q)) return true;
+
+    // Match aircraft type
+    if (ac.aircraftType) {
+      const fullType = getAircraftType(ac.aircraftType).toLowerCase();
+      if (fullType.includes(q)) return true;
+      if (ac.aircraftType.toLowerCase().includes(q)) return true;
+    }
 
     return false;
   });
