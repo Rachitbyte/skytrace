@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyTrace — Live Flight Tracker</title>
+  <meta name="description"
+    content="SkyTrace — Real-time live flight tracking. Track aircraft worldwide with altitude, speed, route and weather data.">
+  <meta name="theme-color" content="#080b14">
+  <meta property="og:title" content="SkyTrace — Live Flight Tracker">
+  <meta property="og:description" content="Real-time flight tracking. Track 10,000+ aircraft worldwide.">
+  <meta property="og:type" content="website">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="SkyTrace">
+  <link rel="canonical" href="https://yourusername.github.io/skytrace">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="style.css?v=11">
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts for typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+</head>
+
+<body>
+  <div id="map"></div>
+
+  <div id="search-bar">
+    <div class="search-row-1">
+      <span style="color:rgba(255,255,255,0.3);font-size:14px;padding-left:4px;flex-shrink:0">✦</span>
+      <input type="text" id="search-input" placeholder="Search callsign, airline name...">
+      <button id="clear-search">✕</button>
+    </div>
+    <div class="search-row-2">
+      <select id="filter-ground">
+        <option value="all">All Aircraft</option>
+        <option value="air">In Air</option>
+        <option value="ground">On Ground</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="stats-bar">Aircraft visible: 0</div>
+
+  <div id="flight-panel">
+    <div id="scroll-hint">
+      <div class="scroll-arrow">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div id="loader">
+    <video id="intro-video" src="assets/intro_vid.mp4" playsinline></video>
+    <div id="start-overlay">
+      <button id="start-btn">LAUNCH SKYTRACE</button>
+    </div>
+  </div>
+
+  <div id="zoom-hint" class="hidden">
+    <div id="zoom-map-preview">
+      <div class="zoom-earth">🌍</div>
+      <div class="zoom-rings">
+        <div class="zoom-ring r1"></div>
+        <div class="zoom-ring r2"></div>
+        <div class="zoom-ring r3"></div>
+      </div>
+      <div class="zoom-crosshair">
+        <div class="zh-h"></div>
+        <div class="zh-v"></div>
+      </div>
+      <div class="zoom-planes">
+        <span class="zh-plane p1">✈</span>
+        <span class="zh-plane p2">✈</span>
+        <span class="zh-plane p3">✈</span>
+      </div>
+    </div>
+    <div class="zoom-hint-text">
+      <div class="zoom-hint-title">Zoom into a busy region</div>
+      <div class="zoom-hint-sub">Try <b>India</b>, <b>Europe</b> or <b>Middle East</b></div>
+    </div>
+    <div class="zoom-wait-badge">
+      <span class="wait-dot"></span>
+      Fetching live flights — this takes a few seconds
+    </div>
+  </div>
+
+  <div id="db-loader">
+    <div class="db-loader-dot"></div>
+    <span id="db-loader-text">Loading airport database...</span>
+  </div>
+
+  <div id="error-toast" class="hidden">Failed to fetch flight data. Retrying...</div>
+  <div id="copy-toast">✓ Flight link copied!</div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <script src="https://unpkg.com/@joergdietrich/leaflet.terminator@1.0.0/L.Terminator.js"></script>
+
+  <!-- Leaflet RotatedMarker JS -->
+  <script src="https://unpkg.com/leaflet-rotatedmarker@0.2.0/leaflet.rotatedMarker.js"></script>
+
+  <!-- App Scripts (ES Modules) loaded in requested order -->
+  <script type="module" src="map/mapSetup.js?v=5"></script>
+  <script type="module" src="api/airports.js?v=5"></script>
+  <script type="module" src="api/aircraftTypes.js?v=5"></script>
+  <script type="module" src="api/opensky.js?v=5"></script>
+  <script type="module" src="ui/flightPanel.js?v=5"></script>
+  <script type="module" src="ui/stats.js?v=5"></script>
+  <script type="module" src="ui/searchFilter.js?v=5"></script>
+  <script type="module" src="api/weather.js?v=5"></script>
+  <script type="module" src="api/airline.js?v=5"></script>
+  <script type="module" src="api/aircraftPhoto.js?v=5"></script>
+  <script type="module" src="app.js?v=5"></script>
+
+  <div id="map-controls">
+    <!-- Day/Night terminator toggle -->
+    <div id="terminator-toggle" title="Toggle Day/Night Shade">
+      <div class="control-track">
+        <div class="control-thumb">
+          <div class="thumb-icon">☀️</div>
+        </div>
+        <div class="control-label">DAY/NIGHT</div>
+      </div>
+    </div>
+
+    <!-- Map theme toggle -->
+    <div id="map-theme-toggle" title="Toggle Map Theme">
+      <div class="control-track">
+        <div class="control-thumb theme-thumb">
+          <div class="thumb-icon">🌑</div>
+        </div>
+        <div class="control-label">MAP THEME</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="color-legend">
+    <div class="legend-title">ALTITUDE</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#888888"></span>On Ground</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#00ff88"></span>0 – 10,000 ft</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#ffdd00"></span>10,000 – 25,000 ft</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#00d4ff"></span>25,000 – 40,000 ft</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#ff6b6b"></span>Above 40,000 ft</div>
+  </div>
+
+  <script>
+    (function () {
+      let isDataLoaded = false;
+      let isVideoFinished = false;
+      let hasStarted = false;
+
+      const video = document.getElementById('intro-video');
+      const loader = document.getElementById('loader');
+      const startBtn = document.getElementById('start-btn');
+      const startOverlay = document.getElementById('start-overlay');
+
+      function tryHideLoader() {
+        if (isDataLoaded && isVideoFinished && loader) {
+          loader.classList.add('fade-out');
+          setTimeout(() => {
+            loader.classList.add('hidden');
+          }, 800);
+        }
+      }
+
+      if (video && startBtn) {
+        video.addEventListener('ended', () => {
+          isVideoFinished = true;
+          tryHideLoader();
+        });
+
+        video.addEventListener('error', () => {
+          isVideoFinished = true;
+          tryHideLoader();
+        });
+
+        startBtn.addEventListener('click', () => {
+          if (hasStarted) return;
+          hasStarted = true;
+          startOverlay.style.opacity = '0';
+          setTimeout(() => startOverlay.style.display = 'none', 300);
+
+          const playPromise = video.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(() => {
+              // If video fails to play, skip immediately
+              isVideoFinished = true;
+              tryHideLoader();
+            });
+          }
+        });
+
+      } else {
+        isVideoFinished = true;
+      }
+
+      window.__hideLoader = function () {
+        isDataLoaded = true;
+        tryHideLoader();
+      };
+    })();
+  </script>
+  <div id="hover-card">
+    <div class="hc-img-wrap">
+      <img id="hc-img" src="" alt="">
+      <div class="hc-img-placeholder">✈</div>
+    </div>
+    <div class="hc-info">
+      <div class="hc-callsign" id="hc-callsign"></div>
+      <div class="hc-type" id="hc-type"></div>
+    </div>
+  </div>
+  <div id="click-ripple"></div>
+
+  <div id="disclaimer">
+    ✈ SkyTrace is for informational purposes only. Flight data may be delayed or inaccurate. Not for navigation, air
+    traffic control, or safety-critical use. Aircraft positions are approximate.
+  </div>
+
+  <div id="data-credits" style="display:none">
+    Flight data: adsb.lol |
+    Route data: adsbdb.com |
+    Airport data: OurAirports (CC0) |
+    Weather: Open-Meteo |
+    Photos: Planespotters.net |
+    Maps: OpenStreetMap, CARTO
+  </div>
+</body>
+
+</html>
