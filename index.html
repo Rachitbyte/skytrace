@@ -4,24 +4,95 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>SkyTrace — Live Flight Tracker</title>
-  <meta name="description"
-    content="SkyTrace — Real-time live flight tracking. Track aircraft worldwide with altitude, speed, route and weather data.">
-  <meta name="theme-color" content="#080b14">
-  <meta property="og:title" content="SkyTrace — Live Flight Tracker">
-  <meta property="og:description" content="Real-time flight tracking. Track 10,000+ aircraft worldwide.">
-  <meta property="og:type" content="website">
+
+  <meta name="description" content="SkyTrace — Track live flights worldwide in real-time. See aircraft positions, altitude, speed, route, destination weather and airline info. Free flight tracker.">
+
+  <meta name="keywords" content="live flight tracker, real-time flight tracking, aircraft tracker, ADS-B, flight radar, plane tracker, airline tracker, flight map, skytrace">
+
+  <meta name="author" content="Rachit Sikka">
+
   <meta name="robots" content="index, follow">
-  <meta name="author" content="SkyTrace">
-  <link rel="canonical" href="https://yourusername.github.io/skytrace">
+
+  <meta name="theme-color" content="#080b14">
+
+  <!-- Canonical -->
+  <link rel="canonical" href="https://rachitbyte.github.io/skytrace/">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="SkyTrace — Live Flight Tracker">
+  <meta property="og:description" content="Track live flights worldwide. Real-time aircraft positions, route lines, destination weather, airline photos and more.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rachitbyte.github.io/skytrace/">
+  <meta property="og:image" content="https://rachitbyte.github.io/skytrace/assets/screenshot.png">
+  <meta property="og:site_name" content="SkyTrace">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image:alt" content="SkyTrace — Live Flight Tracker showing real-time aircraft on world map">
+
+  <!-- Google Preview -->
+  <meta itemprop="name" content="SkyTrace — Live Flight Tracker">
+  <meta itemprop="description" content="Track live flights worldwide. Real-time aircraft positions, route lines, destination weather, airline photos and more.">
+  <meta itemprop="image" content="https://rachitbyte.github.io/skytrace/assets/screenshot.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SkyTrace — Live Flight Tracker">
+  <meta name="twitter:description" content="Track live flights worldwide in real-time. Free flight tracking app.">
+  <meta name="twitter:image" content="https://rachitbyte.github.io/skytrace/assets/screenshot.png">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "SkyTrace",
+    "description": "Real-time global flight tracker showing live aircraft positions, route lines, destination weather, airline photos and more.",
+    "url": "https://rachitbyte.github.io/skytrace/",
+    "applicationCategory": "NavigationApplication",
+    "operatingSystem": "Web Browser",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Rachit Sikka",
+      "url": "https://rachitbyte.github.io/"
+    },
+    "featureList": [
+      "Live flight tracking",
+      "Real-time aircraft positions",
+      "Altitude color coding",
+      "Route line visualization",
+      "Destination weather",
+      "Aircraft photos",
+      "Airline logos",
+      "Day/night terminator",
+      "Search by callsign or airline",
+      "Mobile responsive"
+    ]
+  }
+  </script>
+
   <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+  <!-- Existing Project CSS -->
   <link rel="stylesheet" href="style.css?v=11">
+
   <!-- Three.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- Google Fonts for typography -->
+
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Favicon -->
   <link rel="icon" type="image/png" href="assets/favicon.png">
 </head>
 
