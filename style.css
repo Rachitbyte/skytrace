@@ -1413,3 +1413,26 @@ html, body {
     bottom: calc(52px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+#copy-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: rgba(0, 212, 255, 0.15);
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  color: #00d4ff;
+  backdrop-filter: blur(12px);
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+#copy-toast.visible {
+  opacity: 1;
+}

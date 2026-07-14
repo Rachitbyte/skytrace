@@ -178,24 +178,22 @@ export async function showFlightPanel(aircraft) {
             );
         }
 
-        const weatherContainer = document.getElementById('weather-container');
-        if (weatherContainer && route.to?.lat && route.to?.lon) {
-            weatherContainer.innerHTML = '<div class="loading-text" style="margin-top: 15px;">Loading weather...</div>';
-            const weather = await getAirportWeather(route.to.lat, route.to.lon);
-            if (weather) {
+        const weatherTarget = route?.to || route?.from;
+        if (weatherTarget?.lat && weatherTarget?.lon) {
+            const weather = await getAirportWeather(weatherTarget.lat, weatherTarget.lon);
+            const weatherContainer = document.getElementById('weather-container');
+            if (weather && weatherContainer) {
                 weatherContainer.innerHTML = `
                     <div class="panel-divider"></div>
-                    <div class="weather-section">
-                        <div class="weather-label">DEST. WEATHER</div>
-                        <div class="weather-row">
-                            <span class="weather-icon">${weather.icon}</span>
-                            <span class="weather-temp">${weather.celsius}&deg;C / ${weather.fahrenheit}&deg;F</span>
-                            <span class="weather-desc">${weather.description}</span>
-                        </div>
+                    <div class="panel-field">
+                        <span class="panel-field-label">Dest. Weather</span>
+                        <span class="panel-field-value">${weather.icon} ${weather.celsius}°C / ${weather.fahrenheit}°F</span>
+                    </div>
+                    <div class="panel-field">
+                        <span class="panel-field-label">Conditions</span>
+                        <span class="panel-field-value">${weather.description}</span>
                     </div>
                 `;
-            } else {
-                weatherContainer.innerHTML = '';
             }
         }
     }
@@ -219,19 +217,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-function fallbackCopy(text) {
-  const el = document.createElement('textarea');
-  el.value = text;
-  document.body.appendChild(el);
-  el.select();
-  document.execCommand('copy');
-  document.body.removeChild(el);
-  showCopyToast();
-}
-
 function showCopyToast() {
   const toast = document.getElementById('copy-toast');
   if (!toast) return;
   toast.classList.add('visible');
-  setTimeout(() => toast.classList.remove('visible'), 2000);
+  setTimeout(() => toast.classList.remove('visible'), 2500);
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand('copy'); showCopyToast(); } catch {}
+  document.body.removeChild(ta);
 }
