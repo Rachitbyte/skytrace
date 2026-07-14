@@ -65,6 +65,13 @@ function startInterval() {
     if (fetchInterval) clearInterval(fetchInterval);
     fetchInterval = setInterval(loadFlights, REFRESH_RATE);
 }
+function debounce(fn, delay) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
 
 function initApp() {
     const params = new URLSearchParams(window.location.search);
@@ -119,11 +126,11 @@ function initApp() {
     startInterval();
 
     // Re-fetch on map move
-    onMapMove(() => {
+    onMapMove(debounce(() => {
         if (fetchInterval) clearInterval(fetchInterval);
         loadFlights();
         startInterval();
-    });
+    }, 1000));
 }
 
 // Ensure Leaflet is loaded before initializing

@@ -387,7 +387,11 @@ html, body {
   padding: 10px 20px;
   font-size: 13px;
   font-weight: 500;
-  display: none;
+  display: flex;
+}
+
+.hidden {
+  display: none !important;
 }
 
 /* ===== COLOR LEGEND ===== */
